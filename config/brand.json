@@ -1,0 +1,37 @@
+{
+  "name": "Brightpath Academy",
+  "shortName": "Brightpath",
+  "portalName": "Brightpath WhatsApp",
+  "chatsName": "Brightpath Chats",
+  "whatsappNumber": "+44 7700 900100",
+  "website": "https://brightpath.example",
+  "contactEmail": "hello@brightpath.example",
+  "timezone": "Europe/London",
+  "timezoneLabel": "UK time",
+  "logo": "/brand/logo.svg",
+  "icons": {
+    "icon192": "/brand/icon-192.png",
+    "icon512": "/brand/icon-512.png",
+    "maskable512": "/brand/icon-512-maskable.png",
+    "badge96": "/brand/badge-96.png"
+  },
+  "colors": {
+    "accent": "#0f7a5c",
+    "accentDark": "#3cc796",
+    "header": "#0f7a5c",
+    "headerDark": "#1f2c33",
+    "background": "#f3f5f4"
+  },
+  "testNumbers": [
+    "447700900001"
+  ],
+  "quickReplies": [
+    "Hi {first}! 👋 Thanks for reaching out to *Brightpath Academy*. How can I help you today?",
+    "Can I give you a quick call to explain everything? 📞 What time works for you?",
+    "Here are all our courses and start dates 👉 https://brightpath.example/courses",
+    "Thank you, {first}! 🙏 Let me know if you have any other questions."
+  ],
+  "messageFooter": "Brightpath Academy",
+  "locale": "en-GB",
+  "campaignCatalog": {}
+}

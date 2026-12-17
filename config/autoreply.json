@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "intents": [
+    "join",
+    "remind",
+    "advisor",
+    "stop"
+  ],
+  "otherCooldownMinutes": 60,
+  "event": {
+    "name": "Data Careers Open Evening",
+    "when": "*Thu, 14 Jan* · ⏰ *6:30 PM UK time*",
+    "reminderAt": "*5:30 PM UK time on Thu, 14 Jan*",
+    "joinUrl": "https://brightpath.example/open-evening/join",
+    "passcode": "OPEN-2611",
+    "posterUrl": "https://brightpath.example/assets/open-evening.png",
+    "pageUrl": "https://brightpath.example/open-evening",
+    "advisorUrl": "https://wa.me/447700900100",
+    "tag": "open-evening-jan"
+  }
+}

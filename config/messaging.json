@@ -1,0 +1,25 @@
+{
+  "replyWindowHours": 24,
+  "marketingBlockedPrefixes": ["1"],
+  "restrictedPrefixes": ["62"],
+  "teamNumbers": ["447700900001", "447700900002"],
+  "journeys": {
+    "quietHoursStart": "09:30",
+    "quietHoursEnd": "21:00",
+    "anyTimeTemplates": ["bp_payment_received"],
+    "marketingGapHours": 20,
+    "maxPerTick": 20,
+    "defaultMaxAgeHours": 24,
+    "maxAgeHours": { "bp_payment_received": 72, "bp_welcome_cohort": 48 }
+  },
+  "failureReasons": {
+    "131049": "Meta's per-person marketing limit",
+    "131050": "They turned off marketing messages",
+    "130497": "Country restricted",
+    "131026": "Not on WhatsApp or blocked us",
+    "131047": "24-hour window closed",
+    "131056": "Too many messages to this person",
+    "132001": "Template doesn't exist",
+    "131051": "Message type not supported"
+  }
+}
