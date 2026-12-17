@@ -1,0 +1,109 @@
+# Full local stack: PostgreSQL, MinIO (S3), a one-shot migrate+seed job, the app, the worker and a mock
+# WhatsApp Cloud API that plays the leads. Run: docker compose up --build   then open http://localhost:8203
+name: wainbox
+
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_LEVEL: info
+  DATABASE_URL: postgres://wainbox:wainbox@postgres:5432/wainbox
+  APP_ORIGIN: http://localhost:8203
+  COOKIE_SECURE: "false"            # plain http on localhost; keep the default (true) behind HTTPS
+  TRUST_PROXY: "false"
+  # WhatsApp Cloud API: pointed at the mock service. Remove WA_API_BASE_URL and set real values to go live.
+  WA_API_BASE_URL: http://mock-whatsapp:8213
+  WA_TOKEN: mock-token-local-only
+  WA_PHONE_NUMBER_ID: "100000000000001"
+  WA_BUSINESS_ACCOUNT_ID: "200000000000001"
+  WA_APP_ID: "300000000000001"
+  WA_APP_SECRET: mock-app-secret-local-only
+  WA_VERIFY_TOKEN: mock-verify-token-local-only
+  STORAGE_PROVIDER: s3
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: wainbox-media
+  S3_REGION: us-east-1
+  S3_ACCESS_KEY_ID: wainbox
+  S3_SECRET_ACCESS_KEY: wainbox-minio-local
+  S3_FORCE_PATH_STYLE: "true"
+  INTEGRATION_API_KEY: local-integration-key-0123456789
+  AUTOREPLY_ENABLED: "true"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wainbox
+      POSTGRES_PASSWORD: wainbox
+      POSTGRES_DB: wainbox
+    ports: ["5643:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wainbox -d wainbox"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  minio:
+    # MinIO stopped publishing images to Docker Hub in 2025; this is a community build of the same server.
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: wainbox
+      MINIO_ROOT_PASSWORD: wainbox-minio-local
+    ports: ["9203:9000", "9204:9001"]
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:9000/minio/health/live || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: .
+    command: ["node", "scripts/migrate.js", "--seed-if-empty"]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: .
+    environment: *app-env
+    ports: ["8203:8203"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+    stop_grace_period: 25s
+
+  worker:
+    build: .
+    command: ["node", "src/worker/index.js"]
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck: { disable: true }
+    restart: unless-stopped
+    stop_grace_period: 25s
+
+  mock-whatsapp:
+    build: .
+    command: ["node", "src/mock/server.js"]
+    environment:
+      MOCK_PORT: "8213"
+      MOCK_TOKEN: mock-token-local-only
+      MOCK_APP_SECRET: mock-app-secret-local-only
+      MOCK_WEBHOOK_URL: http://app:8203/webhooks/whatsapp
+      MOCK_PUBLIC_URL: http://mock-whatsapp:8213
+      MOCK_SIMULATOR: "true"
+      MOCK_SIM_INTERVAL_MS: "45000"
+    ports: ["8213:8213"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8213/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  miniodata:
