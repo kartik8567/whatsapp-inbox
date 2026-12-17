@@ -1,0 +1,46 @@
+{
+  "name": "whatsapp-inbox",
+  "version": "1.0.0",
+  "description": "A team inbox and campaign dashboard for the WhatsApp Business Cloud API: shared chats, 24-hour window rules, templates, opt-outs, delivery tracking.",
+  "license": "MIT",
+  "author": "Kartik Kuhar",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "worker": "node --env-file-if-exists=.env src/worker/index.js",
+    "mock": "node src/mock/server.js",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "cli": "node --env-file-if-exists=.env scripts/cli.js",
+    "lint": "eslint .",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "loadtest": "node scripts/loadtest.js",
+    "screenshots": "node scripts/screenshots.js",
+    "icons": "node scripts/make-icons.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "e2e": "node scripts/e2e.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "autocannon": "^9.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "puppeteer-core": "^26.2.0",
+    "supertest": "^7.3.2"
+  }
+}
