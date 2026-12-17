@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>WhatsApp Dashboard · {{brand.shortName}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/wa/wa.css">
+<link rel="manifest" href="/wa/manifest.webmanifest">
+<meta name="theme-color" content="{{brand.colors.header}}">
+<link rel="icon" href="{{brand.icons.icon192}}">
+<link rel="apple-touch-icon" href="{{brand.icons.icon192}}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{brand.chatsName}}">
+<style>
+.wa{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:24px}
+.wa h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.take{font-size:18px;margin:10px 0 0;max-width:62ch;text-wrap:pretty}
+.take b,.num,.n,td{font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile .lab{font-size:13px;color:var(--muted);font-weight:600}
+.tile .num{font-size:2rem;font-weight:700;line-height:1.1}
+.tile .note{font-size:12px;color:var(--muted)}
+.tile.ok .num{color:var(--ok)} .tile.bad .num{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+h2{font-size:17px;margin:0}
+.hint{font-size:13px;color:var(--muted);margin:0}
+.funnel{display:flex;flex-direction:column;gap:10px}
+.fr{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center}
+.fr .l{font-size:14px}
+.fr .track{display:flex;align-items:center;gap:8px;min-width:0}
+.fr .bar{height:28px;border-radius:4px;background:var(--accent);min-width:2px}
+.fr .v{font-size:13px;color:var(--muted);white-space:nowrap}
+.why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.why li{display:grid;grid-template-columns:3rem 1fr;gap:10px;align-items:baseline}
+.why .n{font-size:1.5rem;font-weight:700;text-align:right}
+.why b{display:block;font-weight:600}
+.why span span{font-size:13px;color:var(--muted)}
+.sec{display:flex;flex-direction:column;gap:10px}
+.bar-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:6px}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip span{opacity:.75}
+.search{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);min-width:0;flex:1 1 180px;max-width:260px}
+.shown{font-size:13px;color:var(--muted);margin:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+td.nm{font-weight:600;white-space:nowrap}
+td.wrap{min-width:160px}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.pill.read,.pill.replied{color:var(--ok)} .pill.pending,.pill.limit{color:var(--warn)} .pill.blocked,.pill.country{color:var(--bad)}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--fg)}
+details dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0 0}
+details dt{font-weight:600;color:var(--fg)} details dd{margin:0}
+.err{color:var(--bad);font-size:14px}
+.cpick{position:relative;margin-top:14px;max-width:680px}
+.cpick .lab{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.cbtn,.copt{font:inherit;color:var(--fg);text-align:left;width:100%;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}
+.cbtn{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.cbtn:hover{background:var(--hover)}
+.cbtn .caret{grid-row:1 / 4;grid-column:2;align-self:center;font-size:14px;color:var(--muted)}
+.cname{font-weight:700;font-size:16px}
+.cmeta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cbio{font-size:13px;color:var(--muted);text-wrap:pretty}
+.cmenu{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:min(70vh,520px);overflow-y:auto;padding:6px}
+.copt{background:none;border:0;border-radius:8px;padding:10px 12px;grid-template-columns:1fr}
+.copt:hover,.copt:focus-visible{background:var(--hover)}
+.copt[aria-current="true"]{box-shadow:inset 3px 0 0 var(--accent);background:var(--hover)}
+.copt + .copt{margin-top:2px}
+.pill.other{color:var(--bad)}
+[hidden]{display:none!important}
+.linkbtn{font:inherit;font-weight:600;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px}
+tr.on td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+</style>
+<link rel="stylesheet" href="/wa/brand.css">
+</head>
+<body>
+<main class="wa">
+  <header>
+    <h1>WhatsApp Dashboard</h1>
+    <p class="sub"><span id="about">—</span> · live from the WhatsApp inbox · <a href="/wa/chats.html" id="chatlink"><b>Open this campaign's chats →</b></a></p>
+    <div class="cpick" id="cpick">
+      <span class="lab" id="clab">Campaign</span>
+      <button type="button" class="cbtn" id="cbtn" aria-haspopup="true" aria-expanded="false" aria-controls="cmenu" aria-labelledby="clab cname">
+        <span class="cname" id="cname">Loading…</span><span class="caret" aria-hidden="true">▾</span>
+        <span class="cmeta" id="cmeta"></span>
+        <span class="cbio" id="cbio"></span>
+      </button>
+      <div class="cmenu" id="cmenu" role="group" aria-label="All campaigns" hidden></div>
+    </div>
+    <p class="take"><b data-k="delivered">—</b> of <b data-k="sent">—</b> people received this message and <b data-k="read">—</b> opened it. <b data-k="limit">—</b> were held back by Meta's per-person limit on marketing messages.</p>
+    <p class="err" id="err" hidden></p>
+  </header>
+
+  <section class="tiles" aria-label="Totals">
+    <div class="tile"><span class="lab">Sent</span><span class="num" data-k="sent">—</span><span class="note">people messaged</span></div>
+    <div class="tile ok"><span class="lab">Delivered</span><span class="num" data-k="delivered">—</span><span class="note"><span data-k="deliveredPct">—</span> of sent</span></div>
+    <div class="tile ok"><span class="lab">Read (opened)</span><span class="num" data-k="read">—</span><span class="note"><span data-k="readPct">—</span> of delivered</span></div>
+    <div class="tile ok"><span class="lab">Replied or tapped</span><span class="num" data-k="replied">—</span><span class="note">typed back or tapped a reply button</span></div>
+    <div class="tile bad"><span class="lab">Not delivered</span><span class="num" data-k="notDelivered">—</span><span class="note">see reasons below</span></div>
+    <div class="tile"><span class="lab">Opted out</span><span class="num" data-k="optedOut">—</span><span class="note">tapped "Stop updates"</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>From sent to replied</h2>
+      <p class="hint">How many people reached each step, and the share of everyone sent.</p>
+      <div class="funnel" id="funnel"></div>
+    </section>
+    <section class="card">
+      <h2>Why some didn't get it</h2>
+      <ul class="why">
+        <li><span class="n" data-k="limit">—</span><span><b>Meta's marketing limit</b><span>Meta caps how many marketing messages one person gets from all businesses. Not a block on us; try again in a few days or reach them by email.</span></span></li>
+        <li><span class="n" data-k="blocked">—</span><span><b>Blocked us or not on WhatsApp</b><span>The number has no WhatsApp or has blocked our number. Call or email instead.</span></span></li>
+        <li><span class="n" data-k="country">—</span><span><b>Country restricted</b><span>Our WhatsApp account can't message users in that country.</span></span></li>
+        <li id="why-other" hidden><span class="n" data-k="other">—</span><span><b>Other error</b><span>WhatsApp refused it for another reason; the reason is in the table below.</span></span></li>
+        <li><span class="n" data-k="pending">—</span><span><b>Waiting for the phone</b><span>Sent, but the phone hasn't come online yet. These usually turn into "delivered".</span></span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="sec">
+    <h2>Every campaign</h2>
+    <p class="shown">One row per WhatsApp campaign; click a name to see it above. New campaigns appear as soon as they go out. Your own test copies aren't counted.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Campaign</th><th>Sent at ({{brand.timezoneLabel}})</th><th>Sent</th><th>Delivered</th><th>Read</th><th>Not delivered</th><th>Replies</th></tr></thead>
+      <tbody id="campaigns"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <h2 id="seg-title">By lead segment</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th id="seg-col">Segment</th><th>Sent</th><th>Delivered</th><th>Read</th><th>Read % of sent</th><th>Not delivered</th></tr></thead>
+      <tbody id="segments"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sec">
+    <h2>Everyone in this campaign</h2>
+    <div class="bar-f" role="group" aria-label="Show people by status">
+      <button type="button" class="chip" data-stage="all" aria-pressed="true">All <span data-k="sent">—</span></button>
+      <button type="button" class="chip" data-stage="read" aria-pressed="false">Opened <span data-k="read">—</span></button>
+      <button type="button" class="chip" data-stage="replied" aria-pressed="false">Replied <span data-k="replied">—</span></button>
+      <button type="button" class="chip" data-stage="delivered" aria-pressed="false">Delivered, not opened <span data-k="deliveredOnly">—</span></button>
+      <button type="button" class="chip" data-stage="pending" aria-pressed="false">Waiting <span data-k="pending">—</span></button>
+      <button type="button" class="chip" data-stage="failed" aria-pressed="false">Not delivered <span data-k="notDelivered">—</span></button>
+      <input type="search" class="search" id="search" placeholder="Search name, number, country" aria-label="Search people">
+    </div>
+    <p class="shown" id="shown">—</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>WhatsApp</th><th>Status</th><th>Delivered</th><th>Opened</th><th>Reply / tap</th><th>Why not delivered</th><th id="col-a">Course</th><th id="col-b">Segment</th></tr></thead>
+      <tbody id="people"></tbody>
+    </table></div>
+  </section>
+
+  <details>
+    <summary>What each status means, and what isn't tracked</summary>
+    <dl>
+      <dt>Delivered</dt><dd>WhatsApp confirmed the message reached the phone.</dd>
+      <dt>Read (opened)</dt><dd>The person opened the chat. People who switched off read receipts stay at "delivered" even after reading.</dd>
+      <dt>Replied</dt><dd>They typed a message or tapped a reply button (including "Stop updates"). A reply counts for the campaign it answered, or else the latest campaign that person got before replying.</dd>
+      <dt>Not tracked per person</dt><dd>Taps on website links, Copy code and Call buttons. WhatsApp Manager shows those as totals per button, and Google Analytics shows the site visits.</dd>
+      <dt>US / Canada</dt><dd>Not messaged here: Meta doesn't deliver marketing templates to +1 numbers, so the team messages them one by one.</dd>
+    </dl>
+  </details>
+</main>
+<script src="/wa/brand.js"></script>
+<script src="/wa/wa.js"></script>
+<script>
+(() => {
+  const { $ } = WA;
+  const TZ = BRAND.timezoneLabel.replace(/ time$/i, "");
+  const fmtInt = (v) => Number(v || 0).toLocaleString(BRAND.locale || undefined);
+  const fmtPct = (v) => v == null ? "—" : Math.round(v * 100) + "%";
+  const digits = (v) => String(v || "").replace(/\D/g, "");
+  const view = { campaign: null, stage: "all", q: "" };
+  let models = [];
+
+  try { const h = decodeURIComponent(location.hash.replace(/^#c=/, "")); if (location.hash.startsWith("#c=") && h) view.campaign = h; } catch (e) {}
+
+  const COUNTRIES = [["234", "Nigeria"], ["971", "UAE"], ["966", "Saudi Arabia"], ["974", "Qatar"], ["965", "Kuwait"], ["968", "Oman"], ["973", "Bahrain"], ["880", "Bangladesh"], ["977", "Nepal"], ["94", "Sri Lanka"],
+    ["91", "India"], ["92", "Pakistan"], ["63", "Philippines"], ["86", "China"], ["20", "Egypt"], ["61", "Australia"], ["44", "UK"], ["49", "Germany"], ["65", "Singapore"], ["60", "Malaysia"], ["27", "South Africa"], ["1", "US / Canada"]];
+  const countryOf = (num) => { const d = digits(num); const hit = COUNTRIES.find(([p]) => d.startsWith(p)); return hit ? hit[1] : "Other"; };
+
+  // Lead-list status text -> stage (the server works out the Status column).
+  const coldStage = (status) => {
+    const s = String(status || "").toLowerCase();
+    if (s.startsWith("replied")) return "replied";
+    if (s.startsWith("read")) return "read";
+    if (s === "delivered") return "delivered";
+    if (s === "sent") return "pending";
+    if (s.includes("country")) return "country";
+    if (s.startsWith("blocked")) return "blocked";
+    if (s.startsWith("not delivered")) return "limit";
+    return "pending";
+  };
+  // Campaign-log status + failure reason -> stage.
+  const logStage = (status, reason) => {
+    const s = String(status || "").toLowerCase(), why = String(reason || "");
+    if (s === "read") return "read";
+    if (s === "delivered") return "delivered";
+    if (s === "failed") {
+      if (/131049|marketing/i.test(why)) return "limit";
+      if (/130497|country/i.test(why)) return "country";
+      if (/131026|blocked|not on whatsapp/i.test(why)) return "blocked";
+      return "other";
+    }
+    return "pending";
+  };
+  const pillText = { replied: "Replied", read: "Read", delivered: "Delivered", pending: "Waiting", limit: "Meta limit", blocked: "Blocked / no WhatsApp", country: "Country restricted", other: "Other error" };
+
+  function buildModels(data) {
+    const W = WA.campaigns(data);
+    // Replies per campaign + number (latest message wins), credited by the shared rule in wa.js.
+    const replies = new Map(); // campaign -> Map(num -> text)
+    for (const m of data.inbox) {
+      const num = digits(m["WhatsApp no."]);
+      const hit = W.creditOf(num, m.received_ts, m["replied-to message id"]);
+      const c = hit ? hit.key : String(m["Campaign they replied to"] || "").trim();
+      if (!c) continue;
+      if (!replies.has(c)) replies.set(c, new Map());
+      replies.get(c).set(num, String(m["Their message"] || ""));
+    }
+    return W.list.map((c) => {
+      const rep = replies.get(c.key) || new Map();
+      let people;
+      if (c.cold) {
+        people = c.rows.map((r) => ({
+          name: r.Name, num: digits(r["WhatsApp no."]), stage: coldStage(r.Status),
+          deliveredAt: r["Delivered at"], readAt: r["Read (opened) at"],
+          reply: r["Reply / button tapped (latest)"] || rep.get(digits(r["WhatsApp no."])) || "",
+          reason: r["Failed / blocked reason"], a: r["Course interest"], b: r.Segment,
+          optedOut: /^STOP/.test(String(r.Notes || "")),
+        }));
+      } else {
+        const seen = new Set();
+        people = [];
+        for (const r of c.rows) {
+          const num = digits(r["WhatsApp no."]);
+          if (num === W.OWNER || /\(owner\)/i.test(String(r.Name || "")) || seen.has(num)) continue;
+          seen.add(num);
+          const text = rep.get(num) || "";
+          let stage = logStage(r.Status, r["Failed / blocked reason"]);
+          if (text) stage = "replied";
+          people.push({ name: r.Name, num, stage, deliveredAt: r["Delivered at"], readAt: r["Read (opened) at"], reply: text,
+            reason: r["Failed / blocked reason"], a: countryOf(num), b: "", optedOut: /^\s*stop/i.test(text) });
+        }
+      }
+      return { ...c, people };
+    });
+  }
+
+  function kpis(people) {
+    const count = (s) => people.filter((p) => p.stage === s).length;
+    const sent = people.length, replied = count("replied"), readOnly = count("read"), deliveredOnly = count("delivered");
+    const read = readOnly + replied, delivered = deliveredOnly + read;
+    const limit = count("limit"), country = count("country"), blocked = count("blocked"), other = count("other"), pending = count("pending");
+    const optedOut = people.filter((p) => p.optedOut).length;
+    return { sent, delivered, deliveredOnly, read, replied, limit, country, blocked, other, pending, optedOut,
+      notDelivered: limit + country + blocked + other, deliveredPct: sent ? delivered / sent : null, readPct: delivered ? read / delivered : null };
+  }
+
+  function groupTable(people, keyOf) {
+    const groups = new Map();
+    for (const p of people) { const k = keyOf(p) || "Other"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    return [...groups].map(([segment, rows]) => {
+      const t = kpis(rows);
+      return { segment, sent: t.sent, delivered: t.delivered, read: t.read, readPct: t.sent ? t.read / t.sent : null, notDelivered: t.notDelivered };
+    }).sort((a, b) => b.sent - a.sent);
+  }
+
+  function fillTable(id, rows, cols) {
+    const tb = $("#" + id);
+    tb.replaceChildren();
+    for (const r of rows) {
+      const tr = document.createElement("tr");
+      for (const [k, fmt, cls] of cols) {
+        const td = document.createElement("td");
+        td.textContent = fmt(r[k]);
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  }
+
+  function drawFunnel(t) {
+    const box = $("#funnel");
+    box.replaceChildren();
+    const steps = [["Sent", t.sent], ["Delivered", t.delivered], ["Read (opened)", t.read], ["Replied", t.replied]];
+    const max = Math.max(1, ...steps.map((s) => s[1]));
+    steps.forEach(([stage, n], i) => {
+      const row = document.createElement("div"); row.className = "fr";
+      const l = document.createElement("span"); l.className = "l"; l.textContent = stage;
+      const track = document.createElement("div"); track.className = "track";
+      const bar = document.createElement("div"); bar.className = "bar";
+      bar.style.width = (n / max * 82) + "%"; bar.style.opacity = String(1 - i * 0.17);
+      const share = t.sent ? " · " + fmtPct(n / t.sent) : "";
+      bar.title = `${stage}: ${fmtInt(n)} people${share} of sent`;
+      const v = document.createElement("span"); v.className = "v"; v.textContent = fmtInt(n) + (i ? share : "");
+      track.append(bar, v); row.append(l, track); box.appendChild(row);
+    });
+  }
+
+  const current = () => models.find((m) => m.key === view.campaign) || models[0];
+
+  // Campaign dropdown: name, date, people and a one-line description for every campaign, newest first.
+  const menuOpen = (open) => {
+    $("#cmenu").hidden = !open;
+    $("#cbtn").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) { const on = $("#cmenu .copt[aria-current='true']") || $("#cmenu .copt"); if (on) on.focus(); }
+  };
+  const optBody = (host, m) => {
+    const nm = document.createElement("span"); nm.className = "cname"; nm.textContent = m.name;
+    const meta = document.createElement("span"); meta.className = "cmeta";
+    meta.textContent = `Sent ${m.sentAt} ${TZ} · ${fmtInt(m.count)} people` + (m.key !== m.name ? ` · ${m.key}` : "");
+    const bio = document.createElement("span"); bio.className = "cbio"; bio.textContent = m.bio;
+    host.append(nm, meta, bio);
+  };
+  function drawPicker() {
+    const m = current();
+    $("#cname").textContent = m.name;
+    $("#cmeta").textContent = `Sent ${m.sentAt} ${TZ} · ${fmtInt(m.count)} people · ${models.length} campaign${models.length === 1 ? "" : "s"} in all, tap to switch`;
+    $("#cbio").textContent = m.bio;
+    const menu = $("#cmenu");
+    menu.replaceChildren();
+    for (const c of models) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "copt";
+      b.setAttribute("aria-current", c === m ? "true" : "false");
+      optBody(b, c);
+      b.addEventListener("click", () => { menuOpen(false); select(c.key); $("#cbtn").focus(); });
+      menu.appendChild(b);
+    }
+  }
+  $("#cbtn").addEventListener("click", () => menuOpen($("#cmenu").hidden));
+  $("#cmenu").addEventListener("keydown", (e) => {
+    const opts = [...document.querySelectorAll("#cmenu .copt")];
+    const i = opts.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); menuOpen(false); $("#cbtn").focus(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
+  });
+  document.addEventListener("click", (e) => { const p = $("#cpick"); if (p && !p.contains(e.target)) menuOpen(false); });
+
+  function select(key) {
+    view.campaign = key;
+    try { history.replaceState(null, "", "#c=" + encodeURIComponent(key)); } catch (e) {}
+    drawCampaign();
+  }
+
+  function drawCampaign() {
+    const m = current();
+    if (!m) return;
+    drawPicker();
+    $("#about").textContent = `Template ${m.template} · from ${BRAND.whatsappNumber}`;
+    $("#chatlink").href = "/wa/chats.html#c=" + encodeURIComponent(m.key);
+    const t = kpis(m.people);
+    for (const n of document.querySelectorAll("[data-k]")) {
+      const k = n.dataset.k;
+      n.textContent = /Pct$/.test(k) ? fmtPct(t[k]) : fmtInt(t[k]);
+    }
+    $("#why-other").hidden = !t.other;
+    drawFunnel(t);
+    $("#seg-title").textContent = m.cold ? "By lead segment" : "By country";
+    $("#seg-col").textContent = m.cold ? "Segment" : "Country";
+    const int = (v) => fmtInt(v);
+    fillTable("segments", groupTable(m.people, (p) => m.cold ? p.b : p.a),
+      [["segment", String, "wrap"], ["sent", int], ["delivered", int], ["read", int], ["readPct", fmtPct], ["notDelivered", int]]);
+    $("#col-a").textContent = m.cold ? "Course" : "Country";
+    $("#col-b").hidden = !m.cold;
+    drawCampaignTable();
+    drawPeople();
+  }
+
+  function drawCampaignTable() {
+    const tb = $("#campaigns");
+    tb.replaceChildren();
+    for (const m of models) {
+      const t = kpis(m.people);
+      const tr = document.createElement("tr");
+      if (m === current()) tr.className = "on";
+      const name = document.createElement("td"); name.className = "wrap";
+      const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.textContent = m.name;
+      b.addEventListener("click", () => { select(m.key); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      name.appendChild(b); tr.appendChild(name);
+      for (const v of [m.sentAt, fmtInt(t.sent), fmtInt(t.delivered), fmtInt(t.read), fmtInt(t.notDelivered), fmtInt(t.replied)]) {
+        const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  }
+
+  function drawPeople() {
+    const m = current();
+    const people = m ? m.people : [];
+    const q = view.q.trim().toLowerCase();
+    const shown = people.filter((p) => {
+      const okStage = view.stage === "all" || (view.stage === "failed" ? ["limit", "blocked", "country", "other"].includes(p.stage) : p.stage === view.stage);
+      const okQ = !q || [p.name, p.num, p.a, p.b].some((v) => String(v || "").toLowerCase().includes(q));
+      return okStage && okQ;
+    });
+    $("#shown").textContent = people.length ? `Showing ${fmtInt(shown.length)} of ${fmtInt(people.length)} people` : "—";
+    const tb = $("#people");
+    tb.replaceChildren();
+    for (const p of shown) {
+      const tr = document.createElement("tr");
+      const cells = [["nm", p.name], ["", p.num ? "+" + p.num : ""], ["pill", pillText[p.stage] || p.stage],
+        ["", p.deliveredAt], ["", p.readAt], ["wrap", p.reply], ["wrap", p.reason], ["", p.a]];
+      if (m.cold) cells.push(["wrap", p.b]);
+      for (const [cls, val] of cells) {
+        const td = document.createElement("td");
+        if (cls === "pill") { const s = document.createElement("span"); s.className = "pill " + p.stage; s.textContent = val || ""; td.appendChild(s); }
+        else { if (cls) td.className = cls; td.textContent = val || ""; }
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  }
+
+  for (const chip of document.querySelectorAll(".bar-f .chip")) {
+    chip.addEventListener("click", () => {
+      view.stage = chip.dataset.stage;
+      for (const c of document.querySelectorAll(".bar-f .chip")) c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      drawPeople();
+    });
+  }
+  $("#search").addEventListener("input", (e) => { view.q = e.target.value; drawPeople(); });
+
+  WA.start({
+    page: "dash",
+    every: 60000,
+    render(data, error) {
+      const err = $("#err");
+      if (!data) { err.hidden = false; err.textContent = error + (models.length ? " Showing the last copy." : ""); return; }
+      err.hidden = true;
+      models = buildModels(data);
+      drawCampaign();
+    },
+  });
+})();
+</script>
+</body>
+</html>

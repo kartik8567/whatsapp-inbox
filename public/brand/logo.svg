@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Brightpath Academy">
+  <rect width="512" height="512" rx="112" fill="#0f7a5c"/>
+  <circle cx="256" cy="300" r="86" fill="#ffd166"/>
+  <rect x="96" y="300" width="320" height="120" fill="#0f7a5c"/>
+  <path d="M120 372 C 200 372, 236 300, 256 240 C 276 300, 312 372, 392 372" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 236 L256 150" stroke="#ffffff" stroke-width="30" stroke-linecap="round"/>
+  <path d="M214 188 L256 146 L298 188" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
